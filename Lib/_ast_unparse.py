@@ -520,15 +520,28 @@ class Unparser(NodeVisitor):
 
     def visit_With(self, node):
         self.fill("with ", allow_semicolon=False)
-        self.interleave(lambda: self.write(", "), self.traverse, node.items)
+        self._write_with_items(node.items)
         with self.block(extra=self.get_type_comment(node)):
             self.traverse(node.body)
 
     def visit_AsyncWith(self, node):
         self.fill("async with ", allow_semicolon=False)
-        self.interleave(lambda: self.write(", "), self.traverse, node.items)
+        self._write_with_items(node.items)
         with self.block(extra=self.get_type_comment(node)):
             self.traverse(node.body)
+
+    def _write_with_items(self, items):
+        if (
+            len(items) == 1
+            and items[0].optional_vars is None
+            and isinstance(items[0].context_expr, Tuple)
+            and items[0].context_expr.elts
+        ):
+            self.write("(")
+            self.traverse(items[0])
+            self.write(")")
+        else:
+            self.interleave(lambda: self.write(", "), self.traverse, items)
 
     def _str_literal_helper(
         self, string, *, quote_types=_ALL_QUOTES, escape_special_whitespace=False
