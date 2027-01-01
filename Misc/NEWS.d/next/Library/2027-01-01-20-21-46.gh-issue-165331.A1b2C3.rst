@@ -1,0 +1,2 @@
+Fix :func:`ast.unparse` dropping parentheses around a tuple used as the sole
+context expression in a :keyword:`with` statement.
